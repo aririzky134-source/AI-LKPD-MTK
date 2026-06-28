@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Generator LKPD Matematika</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.3/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Konfigurasi MathJax untuk merender rumus matematika -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbase: '#0f172a', /* slate-900 */
+                        darkblue: '#1e3a8a', /* blue-900 */
+                        darkcard: '#1e293b', /* slate-800 */
+                        accent: '#3b82f6',   /* blue-500 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            /* Pola background matematika samar */
+            background-image: radial-gradient(#1e3a8a 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Styling untuk dokumen A4 */
+        .a4-document {
+            background: white;
+            color: black;
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 20mm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            font-size: 11pt;
+            line-height: 1.5;
+        }
+
+        .a4-document h1, .a4-document h2, .a4-document h3 {
+            color: #1e3a8a;
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: bold;
+        }
+
+        .a4-document h1 { font-size: 18pt; text-align: center; }
+        .a4-document h2 { font-size: 14pt; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px;}
+        .a4-document h3 { font-size: 12pt; }
+        
+        .a4-document p { margin-bottom: 1em; }
+        .a4-document ul, .a4-document ol { margin-bottom: 1em; padding-left: 20px; }
+        .a4-document li { margin-bottom: 0.5em; }
+        
+        .a4-document table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1em;
+        }
+        .a4-document th, .a4-document td {
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        /* Area Identitas Siswa */
+        .student-identity {
+            border: 1px dashed #64748b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #f8fafc;
+        }
+
+        /* Mencegah elemen terpotong saat convert ke PDF/Print */
+        .a4-document p, .a4-document li, .a4-document tr, .a4-document h1, .a4-document h2, .a4-document h3, .student-identity {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        /* Menambahkan kelas utility untuk mencegah break */
+        .break-avoid {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        /* Markdown tables rendered by marked */
+        .prose table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        .prose th, .prose td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        .prose th { background-color: #f1f5f9; }
+
+        /* Loader */
+        .loader {
+            border: 4px solid #1e293b;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Print Media Query */
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .a4-document {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <nav id="navbar" class="bg-darkbase border-b border-slate-700 p-4 sticky top-0 z-50 hidden no-print">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-accent text-white p-2 rounded-lg flex items-center justify-center w-10 h-10">
+                    <i class="fa-solid fa-square-root-variable text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white leading-tight">AI Generator LKPD</h1>
+                    <p class="text-xs text-blue-400">Matematika</p>
+                </div>
+            </div>
+            <div class="flex gap-4 items-center">
+                <span id="nav-user-name" class="text-sm font-medium hidden md:block"></span>
+                <button onclick="switchView('dashboard')" class="text-slate-300 hover:text-white transition px-3 py-2 rounded-md"><i class="fa-solid fa-house"></i> Beranda</button>
+                <button onclick="switchView('history')" class="text-slate-300 hover:text-white transition px-3 py-2 rounded-md"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</button>
+                <button id="btn-admin-nav" onclick="switchView('admin')" class="hidden text-amber-400 hover:text-amber-300 transition px-3 py-2 rounded-md"><i class="fa-solid fa-user-shield"></i> Admin</button>
+                <button onclick="logout()" class="bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white transition px-4 py-2 rounded-lg text-sm font-medium"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4">
+        
+        <section id="login-view" class="w-full max-w-md w-full">
+            <div class="bg-darkcard p-8 rounded-2xl shadow-2xl border border-slate-700 relative overflow-hidden">
+                <!-- Ornamen Matematika -->
+                <i class="fa-solid fa-calculator absolute -top-4 -right-4 text-6xl text-slate-700/30 -rotate-12"></i>
+                <i class="fa-solid fa-ruler-combined absolute -bottom-4 -left-4 text-6xl text-slate-700/30 rotate-12"></i>
+
+                <div class="text-center mb-8 relative z-10">
+                    <div class="bg-blue-600 inline-block p-4 rounded-2xl mb-4 shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-square-root-variable text-4xl text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-2">AI LKPD Matematika</h2>
+                    <p class="text-slate-400 text-sm">Platform cerdas bagi guru untuk merancang lembar kerja siswa dengan mudah.</p>
+                </div>
+
+                <form id="login-form" class="space-y-5 relative z-10" onsubmit="handleLogin(event)">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Nama Lengkap</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-user text-slate-500"></i>
+                            </div>
+                            <input type="text" id="login-name" required class="w-full pl-10 pr-4 py-3 bg-slate-900 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition" placeholder="Masukkan nama Anda">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Email</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-envelope text-slate-500"></i>
+                            </div>
+                            <input type="email" id="login-email" required class="w-full pl-10 pr-4 py-3 bg-slate-900 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition" placeholder="guru@sekolah.com">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Kode Akses</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-key text-slate-500"></i>
+                            </div>
+                            <input type="password" id="login-code" required class="w-full pl-10 pr-12 py-3 bg-slate-900 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition" placeholder="Masukkan kode akses">
+                            <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white">
+                                <i id="toggle-icon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-lg shadow-blue-500/30 flex justify-center items-center gap-2">
+                        <span>Masuk ke Aplikasi</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section id="dashboard-view" class="w-full max-w-5xl hidden mt-8 flex-grow">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Welcome Card -->
+                <div class="col-span-1 md:col-span-2 bg-gradient-to-br from-blue-900 to-darkbase border border-blue-800 p-8 rounded-2xl shadow-xl flex flex-col justify-center">
+                    <h2 class="text-3xl font-bold text-white mb-3">Selamat datang, <span id="dash-name" class="text-blue-400">Guru</span>! 👋</h2>
+                    <p class="text-slate-300 mb-6 max-w-lg text-lg leading-relaxed">Buat LKPD Matematika yang terstruktur, menarik, dan sesuai kebutuhan pembelajaran dalam hitungan menit berkat bantuan AI.</p>
+                    <div>
+                        <button onclick="switchView('generator')" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-6 rounded-xl transition duration-200 shadow-lg shadow-blue-500/30 inline-flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Buat LKPD Baru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats / Info Card -->
+                <div class="col-span-1 bg-darkcard border border-slate-700 p-6 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center">
+                    <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-4 border border-slate-600">
+                        <i class="fa-solid fa-file-signature text-3xl text-amber-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">LKPD Dibuat</h3>
+                    <p class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-amber-400" id="dash-lkpd-count">0</p>
+                    <p class="text-sm text-slate-400 mt-2">Selama sesi ini</p>
+                </div>
+            </div>
+
+            <!-- Fitur Unggulan -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-darkcard p-5 rounded-xl border border-slate-700/50 flex gap-4 items-start">
+                    <i class="fa-solid fa-bolt text-2xl text-yellow-400 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-white mb-1">Cepat & Otomatis</h4>
+                        <p class="text-sm text-slate-400">Generate struktur dan soal LKPD secara instan.</p>
+                    </div>
+                </div>
+                <div class="bg-darkcard p-5 rounded-xl border border-slate-700/50 flex gap-4 items-start">
+                    <i class="fa-solid fa-graduation-cap text-2xl text-green-400 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-white mb-1">Sesuai Kurikulum</h4>
+                        <p class="text-sm text-slate-400">Pilih kurikulum Merdeka atau Nasional sesuai kebutuhan.</p>
+                    </div>
+                </div>
+                <div class="bg-darkcard p-5 rounded-xl border border-slate-700/50 flex gap-4 items-start">
+                    <i class="fa-solid fa-file-pdf text-2xl text-red-400 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-white mb-1">Siap Cetak</h4>
+                        <p class="text-sm text-slate-400">Format A4 rapi, langsung unduh sebagai PDF.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="generator-view" class="w-full max-w-4xl hidden mt-6 pb-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Generator LKPD Baru</h2>
+                    <p class="text-slate-400 text-sm">Lengkapi parameter di bawah ini untuk menghasilkan materi.</p>
+                </div>
+                <button onclick="switchView('dashboard')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+            </div>
+
+            <div class="bg-darkcard rounded-2xl shadow-xl border border-slate-700 overflow-hidden">
+                <form id="gen-form" onsubmit="generateLKPD(event)" class="p-6 md:p-8 space-y-6">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Jenjang & Kelas -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1">Jenjang Sekolah</label>
+                                <select id="gen-jenjang" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="" disabled selected>Pilih Jenjang...</option>
+                                    <option value="SD">Sekolah Dasar (SD)</option>
+                                    <option value="SMP">Sekolah Menengah Pertama (SMP)</option>
+                                    <option value="SMA">Sekolah Menengah Atas (SMA)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1">Kelas</label>
+                                <input type="text" id="gen-kelas" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500" placeholder="Contoh: Kelas 7, Fase D, dll">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1">Kurikulum</label>
+                                <select id="gen-kurikulum" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500">
+                                    <option value="Kurikulum Merdeka">Kurikulum Merdeka</option>
+                                    <option value="Kurikulum 2013">Kurikulum 2013</option>
+                                    <option value="Bebas/Umum">Bebas / Umum</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Topik & Tujuan -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1">Materi / Topik Matematika</label>
+                                <input type="text" id="gen-materi" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500" placeholder="Contoh: Persamaan Linear Satu Variabel">
+                            </div>
+                            <div class="h-full">
+                                <label class="block text-sm font-medium text-slate-300 mb-1">Tujuan Pembelajaran</label>
+                                <textarea id="gen-tujuan" required class="w-full h-[122px] bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500 resize-none" placeholder="Contoh: Siswa dapat menyelesaikan PLSV dengan menggunakan operasi hitung aljabar dasar."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-700">
+
+                    <!-- Pengaturan Soal -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Jenis LKPD</label>
+                            <select id="gen-jenis" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500">
+                                <option value="Latihan soal">Latihan soal</option>
+                                <option value="Penemuan konsep">Penemuan konsep</option>
+                                <option value="Pemecahan masalah">Pemecahan masalah</option>
+                                <option value="Soal cerita kontekstual">Soal cerita kontekstual</option>
+                                <option value="Remedial">Remedial</option>
+                                <option value="Pengayaan">Pengayaan</option>
+                                <option value="Berbasis proyek">Berbasis proyek</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Tingkat Kesulitan</label>
+                            <select id="gen-kesulitan" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500">
+                                <option value="Mudah">Mudah</option>
+                                <option value="Sedang" selected>Sedang</option>
+                                <option value="Sulit">Sulit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Jumlah Soal</label>
+                            <input type="number" id="gen-jumlah" min="1" max="20" value="5" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Bentuk Soal</label>
+                            <select id="gen-bentuk" required class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500">
+                                <option value="Campuran">Campuran</option>
+                                <option value="Pilihan ganda">Pilihan ganda</option>
+                                <option value="Isian singkat">Isian singkat</option>
+                                <option value="Uraian">Uraian</option>
+                            </select>
+                        </div>
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Fitur Tambahan</label>
+                            <div class="flex flex-wrap gap-4 mt-2">
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" id="gen-ilustrasi" class="form-checkbox text-blue-500 bg-slate-900 border-slate-600 rounded">
+                                    <span class="ml-2 text-sm text-slate-300">Gunakan Ilustrasi/Konteks Cerita</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" id="gen-kunci" checked class="form-checkbox text-blue-500 bg-slate-900 border-slate-600 rounded">
+                                    <span class="ml-2 text-sm text-slate-300">Sertakan Kunci Jawaban</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="checkbox" id="gen-bahas" checked class="form-checkbox text-blue-500 bg-slate-900 border-slate-600 rounded">
+                                    <span class="ml-2 text-sm text-slate-300">Sertakan Pembahasan</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-700">
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Instruksi Tambahan (Opsional)</label>
+                        <textarea id="gen-instruksi" rows="2" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-white focus:ring-1 focus:ring-blue-500 resize-none" placeholder="Contoh: Tambahkan ruang kosong yang luas untuk coretan siswa, atau gunakan nama lokal untuk soal cerita."></textarea>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" id="btn-generate" class="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate LKPD
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="result-view" class="w-full max-w-5xl hidden mt-6 pb-20">
+            <!-- Action Toolbar -->
+            <div class="bg-darkcard border border-slate-700 p-4 rounded-xl shadow-lg mb-6 flex flex-wrap justify-between items-center gap-4 no-print sticky top-[72px] z-40">
+                <div class="flex gap-2">
+                    <button onclick="switchView('generator')" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-arrow-left"></i> Form</button>
+                    <button onclick="regenerateLKPD()" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-rotate-right"></i> Generate Ulang</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="toggleEditMode()" id="btn-edit" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-pen"></i> Edit Teks</button>
+                    <button onclick="copyLKPD()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-copy"></i> Salin</button>
+                    <button onclick="saveCurrentLKPD()" id="btn-save" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                    <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-lg text-sm transition"><i class="fa-solid fa-print"></i> Cetak</button>
+                    <button onclick="downloadPDF()" id="btn-download-pdf" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-lg text-sm transition flex items-center gap-2"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button>
+                </div>
+            </div>
+
+            <!-- Editor Wrapper (Untuk Mode Edit) -->
+            <div id="editor-wrapper" class="hidden w-full mb-6 no-print">
+                <div class="bg-darkcard border border-slate-700 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 p-2 border-b border-slate-700 flex justify-between items-center">
+                        <span class="text-sm font-semibold text-slate-300 ml-2">Edit Markdown LKPD (Dukung HTML & LaTeX)</span>
+                        <button onclick="applyEdit()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-sm"><i class="fa-solid fa-check"></i> Terapkan</button>
+                    </div>
+                    <textarea id="raw-markdown-editor" class="w-full h-[600px] bg-slate-900 text-slate-300 p-4 font-mono text-sm focus:outline-none resize-y"></textarea>
+                </div>
+            </div>
+
+            <!-- Document Container (A4) -->
+            <div id="document-container" class="w-full overflow-x-auto pb-8">
+                <div id="lkpd-document" class="a4-document prose prose-slate max-w-none">
+                    <!-- Konten Hasil Generate Akan Masuk Kesini -->
+                    <div class="text-center text-slate-400 py-20">Memuat Dokumen...</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history-view" class="w-full max-w-5xl hidden mt-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Riwayat LKPD</h2>
+                    <p class="text-slate-400 text-sm">Daftar LKPD yang telah Anda buat dan simpan pada sesi ini.</p>
+                </div>
+                <button onclick="switchView('dashboard')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+            </div>
+
+            <div class="bg-darkcard rounded-2xl shadow-xl border border-slate-700 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-800 text-slate-200">
+                            <tr>
+                                <th class="p-4 rounded-tl-xl">Judul / Materi</th>
+                                <th class="p-4">Jenjang & Kelas</th>
+                                <th class="p-4">Tanggal Dibuat</th>
+                                <th class="p-4 text-center rounded-tr-xl">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-700/50">
+                            <!-- Data Riwayat Kosong -->
+                            <tr>
+                                <td colspan="4" class="p-8 text-center text-slate-500">Belum ada LKPD yang disimpan.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-view" class="w-full max-w-5xl hidden mt-6">
+             <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-amber-400"><i class="fa-solid fa-user-shield"></i> Panel Admin</h2>
+                    <p class="text-slate-400 text-sm">Overview penggunaan aplikasi (Simulasi Sesi).</p>
+                </div>
+                <button onclick="switchView('dashboard')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-darkcard border border-slate-700 p-5 rounded-xl shadow-lg">
+                    <p class="text-slate-400 text-sm mb-1">Total Pengguna</p>
+                    <h3 class="text-3xl font-bold text-white" id="admin-total-users">0</h3>
+                </div>
+                <div class="bg-darkcard border border-slate-700 p-5 rounded-xl shadow-lg">
+                    <p class="text-slate-400 text-sm mb-1">Total LKPD Dibuat</p>
+                    <h3 class="text-3xl font-bold text-white" id="admin-total-lkpd">0</h3>
+                </div>
+                <div class="bg-darkcard border border-slate-700 p-5 rounded-xl shadow-lg">
+                    <p class="text-slate-400 text-sm mb-1">Materi Terpopuler</p>
+                    <h3 class="text-xl font-bold text-blue-400 truncate" id="admin-top-materi">-</h3>
+                </div>
+            </div>
+
+            <!-- Tabel Pengguna -->
+            <div class="bg-darkcard rounded-2xl shadow-xl border border-slate-700 overflow-hidden">
+                <div class="p-4 bg-slate-800 border-b border-slate-700 font-semibold text-white">Daftar Log Pengguna</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-900/50 text-slate-400">
+                            <tr>
+                                <th class="p-4">Nama Pengguna</th>
+                                <th class="p-4">Email</th>
+                                <th class="p-4">Role</th>
+                                <th class="p-4">Waktu Login</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-body" class="divide-y divide-slate-700/50">
+                             <!-- Data admin via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <footer class="bg-darkbase border-t border-slate-800 mt-auto py-6 no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-400 text-sm">
+                <i class="fa-solid fa-infinity text-blue-500 mr-1"></i> AI Generator LKPD Matematika — Belajar Matematika Jadi Lebih Mudah bersama Bu Taty.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // --- State Variables ---
+        let currentUser = null;
+        let lkpdHistory = [];
+        let currentGeneratedMarkdown = "";
+        let currentLKPDData = null; // Menyimpan meta data LKPD terakhir
+        let isEditMode = false;
+
+        // Simulasi Data Global untuk Admin (disimpan di localStorage)
+        let globalAppStats = JSON.parse(localStorage.getItem('ai_lkpd_stats')) || {
+            users: [],
+            totalLKPDCreated: 0,
+            materiCounts: {}
+        };
+
+        // Kredensial
+        const MEMBER_CODE = "LKPDMTK24";
+        const ADMIN_CODE = "ADMINAILKPD";
+
+        // Konfigurasi Gemini API
+        const apiKey = ""; // API Key dikelola otomatis oleh environment Canvas
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        // Inisialisasi saat load
+        window.onload = () => {
+            // Cek session
+            const savedSession = sessionStorage.getItem('ai_lkpd_user');
+            if (savedSession) {
+                currentUser = JSON.parse(savedSession);
+                setupAfterLogin();
+            } else {
+                switchView('login');
+            }
+
+            // Muat riwayat pribadi
+            const savedHistory = localStorage.getItem('ai_lkpd_history');
+            if (savedHistory) lkpdHistory = JSON.parse(savedHistory);
+            
+            // Render MathJax setup observer (untuk merender ulang otomatis jika isi berubah)
+            // Meski begitu, pemanggilan eksplisit MathJax.typesetPromise() lebih dapat diandalkan.
+        };
+
+        // --- Fungsi UI / Navigasi ---
+        function switchView(viewId) {
+            const views = ['login', 'dashboard', 'generator', 'result', 'history', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`${v}-view`);
+                if(el) el.classList.add('hidden');
+            });
+            
+            const targetEl = document.getElementById(`${viewId}-view`);
+            if(targetEl) targetEl.classList.remove('hidden');
+
+            if (viewId !== 'login') {
+                document.getElementById('navbar').classList.remove('hidden');
+            } else {
+                document.getElementById('navbar').classList.add('hidden');
+            }
+
+            // Specific View Logic
+            if (viewId === 'dashboard' && currentUser) {
+                document.getElementById('dash-name').innerText = currentUser.name;
+                // Hitung LKPD di sesi ini
+                document.getElementById('dash-lkpd-count').innerText = lkpdHistory.length;
+            } else if (viewId === 'history') {
+                renderHistory();
+            } else if (viewId === 'admin') {
+                if(currentUser?.role !== 'admin') {
+                    Swal.fire('Akses Ditolak', 'Hanya admin yang dapat mengakses halaman ini.', 'error');
+                    switchView('dashboard');
+                    return;
+                }
+                renderAdmin();
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        // --- Fungsi Autentikasi ---
+        function togglePassword() {
+            const input = document.getElementById('login-code');
+            const icon = document.getElementById('toggle-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('login-name').value.trim();
+            const email = document.getElementById('login-email').value.trim();
+            const code = document.getElementById('login-code').value.trim();
+
+            let role = null;
+            if (code === MEMBER_CODE) {
+                role = 'member';
+            } else if (code === ADMIN_CODE) {
+                role = 'admin';
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Login Gagal',
+                    text: 'Kode akses tidak valid. Silakan periksa kembali kode Anda.',
+                    background: '#1e293b',
+                    color: '#fff',
+                    confirmButtonColor: '#3b82f6'
+                });
+                return;
+            }
+
+            // Login Berhasil
+            currentUser = { name, email, role, loginTime: new Date().toISOString() };
+            sessionStorage.setItem('ai_lkpd_user', JSON.stringify(currentUser));
+            
+            // Catat log di statistik global
+            globalAppStats.users.push(currentUser);
+            saveGlobalStats();
+
+            setupAfterLogin();
+        }
+
+        function setupAfterLogin() {
+            document.getElementById('nav-user-name').innerText = currentUser.name;
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('btn-admin-nav').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-admin-nav').classList.add('hidden');
+            }
+
+            switchView('dashboard');
+            
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `Berhasil masuk sebagai ${currentUser.role}`,
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+
+        function logout() {
+            sessionStorage.removeItem('ai_lkpd_user');
+            currentUser = null;
+            switchView('login');
+            // Reset form
+            document.getElementById('login-form').reset();
+        }
+
+        // --- STREAMING_CHUNK:Logika Integrasi AI dan Generate LKPD ---
+        async function generateLKPD(e) {
+            if (e) e.preventDefault();
+            
+            // Ambil data form
+            const data = {
+                jenjang: document.getElementById('gen-jenjang').value,
+                kelas: document.getElementById('gen-kelas').value,
+                kurikulum: document.getElementById('gen-kurikulum').value,
+                materi: document.getElementById('gen-materi').value,
+                tujuan: document.getElementById('gen-tujuan').value,
+                jenis: document.getElementById('gen-jenis').value,
+                kesulitan: document.getElementById('gen-kesulitan').value,
+                jumlah: document.getElementById('gen-jumlah').value,
+                bentuk: document.getElementById('gen-bentuk').value,
+                ilustrasi: document.getElementById('gen-ilustrasi').checked,
+                kunci: document.getElementById('gen-kunci').checked,
+                bahas: document.getElementById('gen-bahas').checked,
+                instruksi: document.getElementById('gen-instruksi').value
+            };
+
+            currentLKPDData = { ...data, id: Date.now(), date: new Date().toISOString() };
+
+            // Tampilkan Loading pada Tombol
+            const btnGen = document.getElementById('btn-generate');
+            const originalBtnHTML = btnGen.innerHTML;
+            btnGen.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menyusun LKPD...';
+            btnGen.disabled = true;
+            btnGen.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            // Susun Prompt
+            const prompt = `Anda adalah seorang ahli pendidikan matematika dan penulis materi ajar profesional. Buatlah Lembar Kerja Peserta Didik (LKPD) Matematika yang menarik, terstruktur rapi, dan pedagogis menggunakan format Markdown.
+
+Detail Kebutuhan:
+- Jenjang: ${data.jenjang}
+- Kelas: ${data.kelas}
+- Kurikulum: ${data.kurikulum}
+- Topik/Materi: ${data.materi}
+- Tujuan Pembelajaran: ${data.tujuan}
+- Jenis LKPD: ${data.jenis}
+- Tingkat Kesulitan: ${data.kesulitan}
+- Jumlah Soal: ${data.jumlah} butir
+- Bentuk Soal: ${data.bentuk}
+- Gunakan Ilustrasi/Konteks Kehidupan Nyata: ${data.ilustrasi ? 'Ya, wajib gunakan cerita kontekstual.' : 'Tidak perlu, fokus angka murni.'}
+- Sertakan Kunci Jawaban: ${data.kunci ? 'Ya, di bagian paling bawah terpisah.' : 'Tidak perlu.'}
+- Sertakan Pembahasan Singkat: ${data.bahas ? 'Ya, bersama kunci jawaban.' : 'Tidak perlu.'}
+- Instruksi Tambahan dari Guru: ${data.instruksi || 'Tidak ada.'}
+
+Struktur Dokumen Wajib (Tulis dalam Markdown):
+1. Judul LKPD (Gunakan heading 1)
+2. Blok Identitas Siswa (Buat area untuk diisi: Nama, Kelas, Nomor Absen, Tanggal)
+3. Tujuan Pembelajaran
+4. Petunjuk Pengerjaan
+5. Ringkasan Konsep (Sangat singkat sesuai jenjang)
+6. Contoh Soal (1 saja, agar siswa paham cara kerja)
+7. Aktivitas / Soal Latihan (Sesuai jumlah dan bentuk yang diminta)
+8. Refleksi Siswa (Tabel atau kotak sederhana menanyakan pemahaman)
+9. Kesimpulan (Ruang kosong)
+10. Kunci Jawaban & Pembahasan (Jika diminta, pisahkan dengan jelas di bawah garis/divider).
+
+Aturan Formatting Penting:
+- Gunakan bahasa Indonesia yang baik, mudah dipahami siswa ${data.jenjang}.
+- Tulis RUMUS MATEMATIKA wajib menggunakan format LaTeX dengan \$\$ untuk blok (display math) dan \$ untuk inline math (contoh: $x^2 + 2x = 0$ atau $$ y = mx+c $$). PASTIKAN MENGGUNAKAN SIMBOL INI BUKAN BACKTICKS ATAU PARENTHESIS UNTUK MATH.
+- JANGAN berikan kalimat pembuka/penutup sapaan dari AI (seperti "Tentu, berikut adalah LKPD..."). Langsung berikan hasil dokumennya.`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: prompt }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: "Anda adalah asisten pembuat LKPD Matematika berbahasa Indonesia. Hasilkan format Markdown murni dengan LaTeX math blocks ($ dan $$)." }]
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates[0] && result.candidates[0].content) {
+                    let markdownText = result.candidates[0].content.parts[0].text;
+                    
+                    // Pre-process markdown untuk mengamankan indentitas siswa form
+                    // Agar terlihat rapi sebagai "kotak"
+                    markdownText = markdownText.replace(/Nama\s*:/gi, "**Nama**       : ........................................................");
+                    markdownText = markdownText.replace(/Kelas\s*:/gi, "**Kelas**      : ........................................................");
+                    markdownText = markdownText.replace(/Nomor Absen\s*:/gi, "**Nomor Absen**: ........................................................");
+                    markdownText = markdownText.replace(/Tanggal\s*:/gi, "**Tanggal**    : ........................................................");
+
+                    currentGeneratedMarkdown = markdownText;
+                    renderMarkdownToDocument(markdownText);
+                    
+                    // Update stats
+                    globalAppStats.totalLKPDCreated++;
+                    globalAppStats.materiCounts[data.materi] = (globalAppStats.materiCounts[data.materi] || 0) + 1;
+                    saveGlobalStats();
+                    
+                    // Reset tombol edit state
+                    isEditMode = false;
+                    document.getElementById('editor-wrapper').classList.add('hidden');
+                    document.getElementById('document-container').classList.remove('hidden');
+                    document.getElementById('btn-edit').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Teks';
+
+                    switchView('result');
+                } else {
+                    throw new Error("Format balasan API tidak sesuai.");
+                }
+            } catch (error) {
+                console.error("Generate error:", error);
+                Swal.fire('Terjadi Kesalahan', 'Gagal menghasilkan LKPD. Coba lagi beberapa saat.', 'error');
+            } finally {
+                // Kembalikan tombol ke bentuk semula
+                btnGen.innerHTML = originalBtnHTML;
+                btnGen.disabled = false;
+                btnGen.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        function regenerateLKPD() {
+            Swal.fire({
+                title: 'Generate Ulang?',
+                text: "LKPD yang ada saat ini di layar akan diganti.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Buat Baru!',
+                background: '#1e293b',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    generateLKPD();
+                }
+            });
+        }
+
+        // --- STREAMING_CHUNK:Fungsi Rendering dan Pengelolaan Dokumen ---
+        function renderMarkdownToDocument(mdText) {
+            const container = document.getElementById('lkpd-document');
+            
+            // Konfigurasi Marked
+            marked.setOptions({
+                breaks: true,
+                gfm: true
+            });
+            
+            // Render markdown ke HTML
+            const rawHtml = marked.parse(mdText);
+            // Purify HTML
+            const cleanHtml = DOMPurify.sanitize(rawHtml, {
+                ADD_TAGS: ['mjx-container'], 
+                ADD_ATTR: ['jax']
+            });
+
+            container.innerHTML = cleanHtml;
+            
+            // Bungkus setiap elemen utama dengan kelas break-avoid
+            const children = container.querySelectorAll('h1, h2, h3, p, ul, ol, table, .student-identity');
+            children.forEach(el => el.classList.add('break-avoid'));
+
+            // Jalankan MathJax
+            if (window.MathJax) {
+                MathJax.typesetClear([container]);
+                MathJax.typesetPromise([container]).catch(function (err) {
+                    console.error('MathJax error: ', err.message);
+                });
+            }
+        }
+
+        // Mode Edit (Beralih antara preview A4 dan Textarea Markdown)
+        function toggleEditMode() {
+            const editorWrapper = document.getElementById('editor-wrapper');
+            const docContainer = document.getElementById('document-container');
+            const btnEdit = document.getElementById('btn-edit');
+            const textarea = document.getElementById('raw-markdown-editor');
+
+            isEditMode = !isEditMode;
+            
+            if (isEditMode) {
+                textarea.value = currentGeneratedMarkdown;
+                editorWrapper.classList.remove('hidden');
+                docContainer.classList.add('hidden');
+                btnEdit.innerHTML = '<i class="fa-solid fa-eye"></i> Mode Pratinjau';
+                btnEdit.classList.replace('bg-slate-700', 'bg-blue-600');
+            } else {
+                // Terapkan perubahan yang mungkin belum di-apply
+                applyEdit();
+                editorWrapper.classList.add('hidden');
+                docContainer.classList.remove('hidden');
+                btnEdit.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Teks';
+                btnEdit.classList.replace('bg-blue-600', 'bg-slate-700');
+            }
+        }
+
+        function applyEdit() {
+            const textarea = document.getElementById('raw-markdown-editor');
+            currentGeneratedMarkdown = textarea.value;
+            renderMarkdownToDocument(currentGeneratedMarkdown);
+            
+            if(isEditMode) {
+               Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Perubahan diterapkan ke pratinjau',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    background: '#1e293b',
+                    color: '#fff'
+                });
+            }
+        }
+
+        // Fungsi Salin Teks
+        function copyLKPD() {
+            navigator.clipboard.writeText(currentGeneratedMarkdown).then(() => {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Teks (Markdown) berhasil disalin',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    background: '#1e293b',
+                    color: '#fff'
+                });
+            });
+        }
+
+        // Fungsi Unduh PDF
+        function downloadPDF() {
+            // Pastikan sedang tidak di mode edit
+            if(isEditMode) toggleEditMode();
+
+            const element = document.getElementById('lkpd-document');
+            const btnPdf = document.getElementById('btn-download-pdf');
+            const originalBtnHTML = btnPdf.innerHTML;
+            
+            btnPdf.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memproses PDF...';
+            btnPdf.disabled = true;
+            btnPdf.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            const opt = {
+                margin:       [20, 15, 20, 15],
+                filename:     `LKPD_${currentLKPDData.materi.replace(/\s+/g, '_')}_${currentLKPDData.kelas}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: 'css', avoid: '.break-avoid' }
+            };
+
+            html2pdf().from(element).set(opt).toPdf().get('pdf').then(function (pdf) {
+                const totalPages = pdf.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    pdf.setPage(i);
+                    pdf.setFontSize(10);
+                    pdf.setTextColor(128, 128, 128);
+                    
+                    const centerX = pdf.internal.pageSize.getWidth() / 2;
+                    const bottomY = pdf.internal.pageSize.getHeight() - 10;
+                    
+                    pdf.text('AI Generator LKPD Matematika', centerX, 12, { align: 'center' });
+                    pdf.text(`Halaman ${i} dari ${totalPages}`, centerX, bottomY, { align: 'center' });
+                }
+            }).save().then(() => {
+                btnPdf.innerHTML = originalBtnHTML;
+                btnPdf.disabled = false;
+                btnPdf.classList.remove('opacity-75', 'cursor-not-allowed');
+                
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Berhasil mengunduh PDF',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    background: '#1e293b',
+                    color: '#fff'
+                });
+            }).catch(err => {
+                console.error("PDF generation failed:", err);
+                btnPdf.innerHTML = originalBtnHTML;
+                btnPdf.disabled = false;
+                btnPdf.classList.remove('opacity-75', 'cursor-not-allowed');
+            });
+        }
+
+        // --- STREAMING_CHUNK:Fungsi Penyimpanan Riwayat dan Admin ---
+        function saveCurrentLKPD() {
+            if (!currentLKPDData) return;
+            
+            const toSave = {
+                ...currentLKPDData,
+                markdown: currentGeneratedMarkdown
+            };
+
+            // Cek apakah sudah ada
+            const existingIndex = lkpdHistory.findIndex(item => item.id === toSave.id);
+            if (existingIndex >= 0) {
+                lkpdHistory[existingIndex] = toSave;
+            } else {
+                lkpdHistory.unshift(toSave);
+            }
+
+            localStorage.setItem('ai_lkpd_history', JSON.stringify(lkpdHistory));
+            
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'LKPD disimpan ke riwayat sesi',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+
+            if (lkpdHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-500">Belum ada LKPD yang disimpan.</td></tr>`;
+                return;
+            }
+
+            lkpdHistory.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/50 transition";
+                
+                const d = new Date(item.date);
+                const dateStr = d.toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit'});
+
+                tr.innerHTML = `
+                    <td class="p-4 font-medium text-white">${item.materi}</td>
+                    <td class="p-4">${item.jenjang} - ${item.kelas}</td>
+                    <td class="p-4 text-slate-400">${dateStr}</td>
+                    <td class="p-4 text-center">
+                        <button onclick="openHistory(${item.id})" class="bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white px-2 py-1 rounded mr-2" title="Buka/Edit"><i class="fa-solid fa-folder-open"></i> Buka</button>
+                        <button onclick="deleteHistory(${item.id})" class="bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white px-2 py-1 rounded" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openHistory(id) {
+            const item = lkpdHistory.find(i => i.id === id);
+            if (item) {
+                currentLKPDData = { ...item };
+                currentGeneratedMarkdown = item.markdown;
+                renderMarkdownToDocument(currentGeneratedMarkdown);
+                
+                // Pastikan tombol edit reset
+                isEditMode = false;
+                document.getElementById('editor-wrapper').classList.add('hidden');
+                document.getElementById('document-container').classList.remove('hidden');
+                document.getElementById('btn-edit').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Teks';
+
+                switchView('result');
+            }
+        }
+
+        function deleteHistory(id) {
+            Swal.fire({
+                title: 'Hapus LKPD?',
+                text: "Data yang dihapus dari riwayat tidak dapat dikembalikan.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Hapus',
+                background: '#1e293b',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    lkpdHistory = lkpdHistory.filter(i => i.id !== id);
+                    localStorage.setItem('ai_lkpd_history', JSON.stringify(lkpdHistory));
+                    renderHistory();
+                }
+            });
+        }
+
+        function saveGlobalStats() {
+            localStorage.setItem('ai_lkpd_stats', JSON.stringify(globalAppStats));
+        }
+
+        function renderAdmin() {
+            document.getElementById('admin-total-users').innerText = globalAppStats.users.length;
+            document.getElementById('admin-total-lkpd').innerText = globalAppStats.totalLKPDCreated;
+            
+            // Hitung materi top
+            let topMateri = "-";
+            let maxCount = 0;
+            for (const [materi, count] of Object.entries(globalAppStats.materiCounts)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    topMateri = materi;
+                }
+            }
+            document.getElementById('admin-top-materi').innerText = topMateri;
+
+            // Render log user (reverse agar yang terbaru di atas)
+            const tbody = document.getElementById('admin-users-body');
+            tbody.innerHTML = '';
+            
+            // Menghindari duplikat render berlebih, ambil 50 terakhir
+            const usersToShow = [...globalAppStats.users].reverse().slice(0, 50);
+
+            if(usersToShow.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Belum ada pengguna login.</td></tr>`;
+                return;
+            }
+
+            usersToShow.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/30";
+                
+                const roleBadge = u.role === 'admin' 
+                    ? '<span class="bg-amber-500/20 text-amber-400 text-xs px-2 py-1 rounded border border-amber-500/30">Admin</span>' 
+                    : '<span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-1 rounded border border-blue-500/30">Member</span>';
+
+                const time = u.loginTime ? new Date(u.loginTime).toLocaleString('id-ID') : '-';
+
+                tr.innerHTML = `
+                    <td class="p-4 font-medium text-white">${u.name}</td>
+                    <td class="p-4 text-slate-400">${u.email}</td>
+                    <td class="p-4">${roleBadge}</td>
+                    <td class="p-4 text-slate-400 text-xs">${time}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+    </script>
+</body>
+</html>
